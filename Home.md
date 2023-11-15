@@ -1,2 +1,7 @@
 Welcome to the `ros_utilities` wiki! Here you will find documentation, examples, guidelines, on how to make the best out of these utilities.
 
+### Table of Contents 
+
+- ROS 2 [development guidelines](Development-guidelines) (or how you should be writing ROS 2 code) 
+- A primer on [process-wide ROS 2 APIs](Process-wide-APIs) (and how not to run into deadlocks)
+- ROS 2 [logging interoperability notes](Logging-interoperability) (on how to mix and match loggers)
