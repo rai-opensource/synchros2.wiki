@@ -17,14 +17,18 @@ Therefore, as rules of thumb consider:
 [`pytest`](https://docs.pytest.org/en/7.4.x/) is a testing framework for Python software, the most common in ROS 2 Python codebases.
 
 ```python
-import bdai_ros2_wrappers.scope as ros_scope
-from bdai_ros2_wrappers.scope import ROSAwareScope
-from bdai_ros2_wrappers.subscription import wait_for_message
-
 import domain_coordinator
 import pytest
 
-import std_msgs.msg
+import bdai_ros2_wrappers.scope as ros_scope
+from bdai_ros2_wrappers.action_client import ActionClientWrapper
+from bdai_ros2_wrappers.scope import ROSAwareScope
+from bdai_ros2_wrappers.single_goal_action_server import SingleGoalActionServer
+from bdai_ros2_wrappers.subscription import wait_for_message
+
+from std_msgs.msg import String
+from std_srvs.srv import Trigger
+from example_interfaces.action import Fibonacci
 
 @pytest.fixture
 def ros() -> Iterator[ROSAwareScope]:
@@ -39,10 +43,37 @@ def ros() -> Iterator[ROSAwareScope]:
 
 def test_pub_sub(ros: ROSAwareScope) -> None:
     """Asserts that a published message can be received on the other end."""
-    pub = ros.node.create_publisher(std_msgs.msg.String, "test", 1)
-    pub.publish(std_msgs.msg.String(data="test"))
+    pub = ros.node.create_publisher(String, "test", 1)
+    pub.publish(String(data="test"))
     # Message will arrive at an unspecified point in the future, thus
-    assert wait_for_message(std_msgs.msg.String, "test", timeout_sec=5.0)
+    assert wait_for_message(String, "test", timeout_sec=5.0)
+
+def test_server_client(ros: ROSAwareScope) -> None:
+    """Asserts that a server replies to client requests."""
+    def callback(_: Trigger.Request, response: Trigger.Response) -> Trigger.Response:
+        response.success = True
+        return response
+    server = ros.node.create_service(Trigger, "trigger", callback)
+    client = ros.node.create_client(Trigger, "trigger")
+    assert client.wait_for_service(timeout_sec=5.0)
+    response = client.call(Trigger.Request(), timeout_sec=5.0)
+    assert response and response.success
+
+def test_action_server_client(ros: ROSAwareScope) -> None:
+    """Asserts that an action server reacts to action client requests."""
+    def callback(goal_handle: ServerGoalHandle) -> Fibonacci.Result:
+        result = Fibonacci.Result()
+        result.sequence = [0, 1]
+        for i in range(1, goal_handle.request.order):
+            result.sequence.append(result.sequence[i] + result.sequence[i-1])
+        goal_handle.succeed()
+        return result
+    server = SingleGoalActionServer(ros.node, Fibonacci, "compute", callback)
+    client = ActionClientWrapper(Fibonacci, "compute", ros.node)
+    assert client.wait_for_server(timeout_sec=5.0)
+    goal = Fibonacci.Goal(order=3)
+    result = client.send_goal_and_wait("compute", goal, timeout_sec=5.0)
+    assert result and result.sequence == [0, 1, 1, 2]
 ```
 
 #### Writing unit tests using `unittest`
@@ -50,14 +81,19 @@ def test_pub_sub(ros: ROSAwareScope) -> None:
 [`unittest`](https://docs.python.org/3/library/unittest.html) is the testing framework in Python's standard library.
 
 ```python
-import bdai_ros2_wrappers.scope as ros_scope
-from bdai_ros2_wrappers.subscription import wait_for_message
-
 import contextlib
 import domain_coordinator
 import unittest
 
-import std_msgs.msg
+import bdai_ros2_wrappers.scope as ros_scope
+from bdai_ros2_wrappers.action_client import ActionClientWrapper
+from bdai_ros2_wrappers.scope import ROSAwareScope
+from bdai_ros2_wrappers.single_goal_action_server import SingleGoalActionServer
+from bdai_ros2_wrappers.subscription import wait_for_message
+
+from std_msgs.msg import String
+from std_srvs.srv import Trigger
+from example_interfaces.action import Fibonacci
 
 class TestCase(unittest.TestCase):
 
@@ -74,9 +110,38 @@ class TestCase(unittest.TestCase):
 
     def test_pub_sub(self) -> None:
         """Asserts that a published message can be received on the other end."""
-        pub = self.ros.node.create_publisher(std_msgs.msg.String, "test", 1)
-        pub.publish(std_msgs.msg.String(data="test"))
-        self.assertIsNotNone(wait_for_message(std_msgs.msg.String, "test", timeout_sec=5.0))
+        pub = self.ros.node.create_publisher(String, "test", 1)
+        pub.publish(String(data="test"))
+        self.assertIsNotNone(wait_for_message(String, "test", timeout_sec=5.0))
+
+    def test_server_client(self) -> None:
+        """Asserts that a server replies to client requests."""
+        def callback(_: Trigger.Request, response: Trigger.Response) -> Trigger.Response:
+            response.success = True
+            return response
+        server = self.ros.node.create_service(Trigger, "trigger", callback)
+        client = self.ros.node.create_client(Trigger, "trigger")
+        self.assertTrue(client.wait_for_service(timeout_sec=5.0))
+        response = client.call(Trigger.Request(), timeout_sec=5.0)
+        self.assertIsNotNone(response)
+        self.assertTrue(response.success)
+
+    def test_action_server_client(self) -> None:
+        """Asserts that an action server reacts to action client requests."""
+        def callback(goal_handle: ServerGoalHandle) -> Fibonacci.Result:
+            result = Fibonacci.Result()
+            result.sequence = [0, 1]
+            for i in range(1, goal_handle.request.order):
+                result.sequence.append(result.sequence[i] + result.sequence[i-1])
+            goal_handle.succeed()
+            return result
+        server = SingleGoalActionServer(ros.node, Fibonacci, "compute", callback)
+        client = ActionClientWrapper(Fibonacci, "compute", ros.node)
+        self.assertTrue(client.wait_for_server(timeout_sec=5.0))
+        goal = Fibonacci.Goal(order=3)
+        result = client.send_goal_and_wait("compute", goal, timeout_sec=5.0)
+        self.assertIsNotNone(result)
+        self.assertEqual(result.sequence, [0, 1, 1, 2])
 ```
 
 ### Adding unit tests to a package
