@@ -20,8 +20,11 @@ Therefore, as rules of thumb consider:
 import domain_coordinator
 import pytest
 
+from typing import Iterator
+
 import bdai_ros2_wrappers.scope as ros_scope
 from bdai_ros2_wrappers.action_client import ActionClientWrapper
+from bdai_ros2_wrappers.futures import wait_for_future
 from bdai_ros2_wrappers.scope import ROSAwareScope
 from bdai_ros2_wrappers.single_goal_action_server import SingleGoalActionServer
 from bdai_ros2_wrappers.subscription import wait_for_message
@@ -29,6 +32,9 @@ from bdai_ros2_wrappers.subscription import wait_for_message
 from std_msgs.msg import String
 from std_srvs.srv import Trigger
 from example_interfaces.action import Fibonacci
+
+from rclpy.action.server import ServerGoalHandle
+from rclpy.qos import QoSProfile, HistoryPolicy, DurabilityPolicy
 
 @pytest.fixture
 def ros() -> Iterator[ROSAwareScope]:
@@ -41,22 +47,29 @@ def ros() -> Iterator[ROSAwareScope]:
         with ros_scope.top(global_=True, namespace="fixture", domain_id=domain_id) as top:
             yield top
 
-def test_pub_sub(ros: ROSAwareScope) -> None:
+def test_topic_pub_sub(ros: ROSAwareScope) -> None:
     """Asserts that a published message can be received on the other end."""
-    pub = ros.node.create_publisher(String, "test", 1)
+    qos_profile = QoSProfile(
+        depth=100,
+        history=HistoryPolicy.KEEP_LAST,
+        durability=DurabilityPolicy.TRANSIENT_LOCAL,
+    )
+    pub = ros.node.create_publisher(String, "test", qos_profile)
     pub.publish(String(data="test"))
     # Message will arrive at an unspecified point in the future, thus
-    assert wait_for_message(String, "test", timeout_sec=5.0)
+    assert wait_for_message(String, "test", qos_profile=qos_profile, timeout_sec=5.0)
 
-def test_server_client(ros: ROSAwareScope) -> None:
-    """Asserts that a server replies to client requests."""
+def test_service_server_client(ros: ROSAwareScope) -> None:
+    """Asserts that a service server replies to client requests."""
     def callback(_: Trigger.Request, response: Trigger.Response) -> Trigger.Response:
         response.success = True
         return response
     server = ros.node.create_service(Trigger, "trigger", callback)
     client = ros.node.create_client(Trigger, "trigger")
     assert client.wait_for_service(timeout_sec=5.0)
-    response = client.call(Trigger.Request(), timeout_sec=5.0)
+    future = client.call_async(Trigger.Request())
+    assert wait_for_future(future, timeout_sec=5.0)
+    response = future.result()
     assert response and response.success
 
 def test_action_server_client(ros: ROSAwareScope) -> None:
@@ -73,7 +86,7 @@ def test_action_server_client(ros: ROSAwareScope) -> None:
     assert client.wait_for_server(timeout_sec=5.0)
     goal = Fibonacci.Goal(order=3)
     result = client.send_goal_and_wait("compute", goal, timeout_sec=5.0)
-    assert result and result.sequence == [0, 1, 1, 2]
+    assert result and list(result.sequence) == [0, 1, 1, 2]
 ```
 
 #### Writing unit tests using `unittest`
@@ -87,6 +100,7 @@ import unittest
 
 import bdai_ros2_wrappers.scope as ros_scope
 from bdai_ros2_wrappers.action_client import ActionClientWrapper
+from bdai_ros2_wrappers.futures import wait_for_future
 from bdai_ros2_wrappers.scope import ROSAwareScope
 from bdai_ros2_wrappers.single_goal_action_server import SingleGoalActionServer
 from bdai_ros2_wrappers.subscription import wait_for_message
@@ -94,6 +108,9 @@ from bdai_ros2_wrappers.subscription import wait_for_message
 from std_msgs.msg import String
 from std_srvs.srv import Trigger
 from example_interfaces.action import Fibonacci
+
+from rclpy.action.server import ServerGoalHandle
+from rclpy.qos import QoSProfile, HistoryPolicy, DurabilityPolicy
 
 class TestCase(unittest.TestCase):
 
@@ -108,21 +125,30 @@ class TestCase(unittest.TestCase):
     def tearDown(self) -> None:
         self.fixture.close()  # exits all contexts
 
-    def test_pub_sub(self) -> None:
+    def test_topic_pub_sub(self) -> None:
         """Asserts that a published message can be received on the other end."""
-        pub = self.ros.node.create_publisher(String, "test", 1)
+        qos_profile = QoSProfile(
+            depth=100,
+            history=HistoryPolicy.KEEP_LAST,
+            durability=DurabilityPolicy.TRANSIENT_LOCAL,
+        )
+        pub = self.ros.node.create_publisher(String, "test", qos_profile)
         pub.publish(String(data="test"))
-        self.assertIsNotNone(wait_for_message(String, "test", timeout_sec=5.0))
+        # Message will arrive at an unspecified point in the future, thus
+        self.assertIsNotNone(wait_for_message(
+            String, "test", qos_profile=qos_profile, timeout_sec=5.0))
 
-    def test_server_client(self) -> None:
-        """Asserts that a server replies to client requests."""
+    def test_service_server_client(self) -> None:
+        """Asserts that a service server replies to client requests."""
         def callback(_: Trigger.Request, response: Trigger.Response) -> Trigger.Response:
             response.success = True
             return response
         server = self.ros.node.create_service(Trigger, "trigger", callback)
         client = self.ros.node.create_client(Trigger, "trigger")
         self.assertTrue(client.wait_for_service(timeout_sec=5.0))
-        response = client.call(Trigger.Request(), timeout_sec=5.0)
+        future = client.call_async(Trigger.Request())
+        self.assertTrue(wait_for_future(future, timeout_sec=5.0))
+        response = future.result()
         self.assertIsNotNone(response)
         self.assertTrue(response.success)
 
@@ -135,13 +161,13 @@ class TestCase(unittest.TestCase):
                 result.sequence.append(result.sequence[i] + result.sequence[i-1])
             goal_handle.succeed()
             return result
-        server = SingleGoalActionServer(ros.node, Fibonacci, "compute", callback)
-        client = ActionClientWrapper(Fibonacci, "compute", ros.node)
+        server = SingleGoalActionServer(self.ros.node, Fibonacci, "compute", callback)
+        client = ActionClientWrapper(Fibonacci, "compute", self.ros.node)
         self.assertTrue(client.wait_for_server(timeout_sec=5.0))
         goal = Fibonacci.Goal(order=3)
         result = client.send_goal_and_wait("compute", goal, timeout_sec=5.0)
         self.assertIsNotNone(result)
-        self.assertEqual(result.sequence, [0, 1, 1, 2])
+        self.assertEqual(list(result.sequence), [0, 1, 1, 2])
 ```
 
 ### Adding unit tests to a package
