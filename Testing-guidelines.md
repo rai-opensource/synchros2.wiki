@@ -38,6 +38,7 @@ def ros() -> Iterator[ROSAwareScope]:
             yield top
 
 def test_pub_sub(ros: ROSAwareScope) -> None:
+    """Asserts that a published message can be received on the other end."""
     pub = ros.node.create_publisher(std_msgs.msg.String, "test", 1)
     pub.publish(std_msgs.msg.String(data="test"))
     # Message will arrive at an unspecified point in the future, thus
@@ -72,6 +73,7 @@ class TestCase(unittest.TestCase):
         self.fixture.close()  # exits all contexts
 
     def test_pub_sub(self) -> None:
+        """Asserts that a published message can be received on the other end."""
         pub = self.ros.node.create_publisher(std_msgs.msg.String, "test", 1)
         pub.publish(std_msgs.msg.String(data="test"))
         self.assertIsNotNone(wait_for_message(std_msgs.msg.String, "test", timeout_sec=5.0))
