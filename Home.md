@@ -4,5 +4,5 @@ Welcome to the `ros_utilities` wiki! Here you will find documentation, examples,
 
 - ROS 2 [development guidelines](Development-guidelines) (or how you should be writing ROS 2 code) 
 - ROS 2 [testing guidelines](Testing-guidelines) (or how you should be writing ROS 2 tests)
-- A primer on [process-wide ROS 2 APIs](process--wide-apis) (and how not to run into deadlocks)
+- A primer on [process-wide ROS 2 APIs](Process‐wide-APIs) (and how not to run into deadlocks)
 - ROS 2 [logging interoperability notes](Logging-interoperability) (on how to mix and match loggers)
