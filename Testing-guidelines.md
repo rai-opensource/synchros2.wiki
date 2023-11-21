@@ -2,7 +2,7 @@ Unit testing ROS 2 code is no different from unit testing any other software, bu
 
 ### Considerations for unit testing
 
-* Data transport in ROS 2 is non-deterministic. So is callback scheduling when multi-threaded executors (as the one instantiated by [process-wide APIs](Process-wide-APIs) by default) are in place. As such, time sensitive and execution order dependent tests are bound to fail even if only sporadically. A multi-threaded executor spinning in a background thread, as provided by [`bdai_ros_wrappers.scope`](https://github.com/bdaiinstitute/ros_utilities/blob/main/bdai_ros2_wrappers/bdai_ros2_wrappers/scope.py) functionality, enables synchronization primitives as a mechanism to avoid these issues.
+* Data transport in ROS 2 is non-deterministic. So is callback execution when multi-threaded executors are in place. This is true for ROS 2 code in general, and for [process-wide APIs](Process-wide-APIs) in particular, for which non-determinism is the price to pay for a synchronous programming model. As such, time sensitive and execution order dependent tests are bound to fail, even if only sporadically. Synchronization is necessary to avoid these issues, and fortunately the very same process-wide APIs enable safe use of synchronization primitives (e.g. via a multi-threaded executor spinning in a background thread, as provided by [`bdai_ros_wrappers.scope`](https://github.com/bdaiinstitute/ros_utilities/blob/main/bdai_ros2_wrappers/bdai_ros2_wrappers/scope.py) functionality).
 * ROS 2 middlewares perform peer discovery by default. This allows distributed architectures in production but leads to cross-talk during parallelized testing. [`domain_coordinator`](https://github.com/ros2/ament_cmake_ros/tree/rolling/domain_coordinator) functionality simplifies [ROS domain ID](https://docs.ros.org/en/rolling/Concepts/Intermediate/About-Domain-ID.html) assignment enforcing host-wide uniqueness and with it, middleware isolation.
 
 Therefore, as rules of thumb consider:
@@ -190,6 +190,10 @@ setup(
     tests_require=['pytest'],
 )
 ```
+
+Note that `pytest` is the testing tool of choice regardless of package type.
+
+**Note**: [test discovery mechanisms in `pytest`](https://docs.pytest.org/en/7.4.x/explanation/goodpractices.html#conventions-for-python-test-discovery) do not require `__init__.py` files under `test` directories.
 
 ### Useful references
 
