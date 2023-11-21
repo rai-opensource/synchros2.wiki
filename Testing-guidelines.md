@@ -190,3 +190,9 @@ setup(
     tests_require=['pytest'],
 )
 ```
+
+### Useful references
+
+- [Official ROS 2 testing tutorial](https://docs.ros.org/en/rolling/Tutorials/Intermediate/Testing/Testing-Main.html)
+- [`pytest` documentation](https://pytest.org)
+- [`unittest` documentation](https://docs.python.org/3/library/unittest.html)
