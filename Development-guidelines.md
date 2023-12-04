@@ -19,7 +19,6 @@ from bdai_ros2_wrappers.context import wait_for_shutdown
 -import rclpy
 -from rclpy.node import Node
 +import bdai_ros2_wrappers.process as ros_process
-+import bdai_ros2_wrappers.scope as ros_scope
 
 -class ApplicationNode(Node):
 +class Application:
