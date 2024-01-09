@@ -14,6 +14,7 @@ Protobuf <-> ROS 2 equivalences.
       - [Enum types](#enum-types)
       - [Map types](#map-types)
       - [Any types](#any-types)
+      - [Recursive types](#recursive-types)
     - [Field mapping](#field-mapping)
       - [Optional fields](#optional-fields)
       - [Repeated fields](#repeated-fields)
