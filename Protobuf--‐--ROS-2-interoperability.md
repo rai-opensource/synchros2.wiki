@@ -24,7 +24,7 @@ Protobuf <-> ROS 2 equivalences.
     - [Python APIs](#python-apis)
 - [Configuration](#configuration)
 - [Use cases](#use-cases)
-  - [Dual Protobuf / ROS 2 package](#dual-protobuf-ros-2-package)
+  - [Dual Protobuf / ROS 2 package](#dual-protobuf--ros-2-package)
   - [ROS 2 vendored Protobuf messages](#ros-2-vendored-protobuf-messages)
 
 ## Features
