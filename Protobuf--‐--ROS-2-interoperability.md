@@ -540,7 +540,7 @@ equivalences must follow this naming pattern.
 **Implementation note**: all explicit and implicit `_pb2` (i.e. Protobuf) Python imports must be available at generation time. This
 requirement allows `proto2ros` to cope with an omission in Protobuf descriptor sets: these do not specify the mapping between fully
 qualified Protobuf message names and their Python counterparts. To workaround this limitation, known `_pb2` modules are traversed
-to derive this mapping.
+to reconstruct this mapping.
 
 ## Configuration
 
