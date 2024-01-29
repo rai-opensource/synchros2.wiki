@@ -74,10 +74,10 @@ This is convenient but forces special handling of [repeated `bytes`](#repeated-f
 
 ##### Messages types
 
-Every Protobuf message maps to a ROS 2 message. This mapping is derived from the sequential
-application of the following rules:
+Every Protobuf message maps to a ROS 2 message. For statically typed message (as opposed to dynamically
+typed `google.protobuf.Any` messages), this mapping is derived from the sequential application of the
+following rules, on first match wins basis:
 
-- `google.protobuf.Any` always maps to `proto2ros/Any`.
 - A user-defined message mapping in `proto2ros` configuration matches.
   Fully qualified message names are used verbatim.
 - A user-defined or implicit package mapping in `proto2ros` configuration matches.
@@ -85,6 +85,8 @@ application of the following rules:
   names are [camel-cased](https://en.wikipedia.org/wiki/Camel_case).
 - Passing through unknown Protobuf messages is allowed in `proto2ros` configuration.
   Then `proto2ros/AnyProto` is used. 
+
+For `google.protobuf.Any` messages, the rules for [any types](#any-types) apply.
 
 It is through message mappings that ad-hoc equivalences can be established e.g. some Protobuf message
 may be equivalent to some standard ROS 2 message (and this is already the case for several core Protobuf
