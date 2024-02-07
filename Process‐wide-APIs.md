@@ -54,6 +54,11 @@ def entrypoint() -> None:
     node.get_logger().info("testing")
     logging.info("testing")  # you can use Python logging
 
+    try: 
+        ros_process.wait_for_shutdown()  # you can wait for Ctrl + C
+    except KeyboardInterrupt:
+        pass  # to avoid traceback printing
+
     return  # no need to cleanup or shutdown, it is automatic
 
 if __name__ == "__main__":
