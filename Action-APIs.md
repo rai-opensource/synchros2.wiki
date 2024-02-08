@@ -31,7 +31,7 @@ def cli() -> argparse.ArgumentParser:
 @ros_process.main(cli())
 def main(args: argparse.Namespace) -> None:
     compute_fibonacci_sequence = Actionable(Fibonacci, "fibonacci")
-    if not compute_fibonacci_sequence.action_client.wait_for_server(timeout_sec=5.0):
+    if not compute_fibonacci_sequence.wait_for_server(timeout_sec=5.0):
         print(f"No {compute_fibonacci_sequence.action_name} action server found")
         return
     try:
@@ -77,7 +77,7 @@ def cli() -> argparse.ArgumentParser:
 @ros_process.main(cli())
 def main(args: argparse.Namespace) -> None:
     compute_fibonacci_sequence = Actionable(Fibonacci, "fibonacci")
-    if not compute_fibonacci_sequence.action_client.wait_for_server(timeout_sec=5.0):
+    if not compute_fibonacci_sequence.wait_for_server(timeout_sec=5.0):
         print(f"No {compute_fibonacci_sequence.action_name} action server found")
         return
     print(f"Computing Fibonacci sequence for order N = {args.order}...")
