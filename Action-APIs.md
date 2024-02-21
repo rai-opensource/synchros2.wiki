@@ -8,6 +8,8 @@ Both abstractions are well integrated with [ROS 2 aware scopes and processes](Pr
 
 ## Common use cases
 
+**Note**: the following snippets make use of standard ROS 2 [`examples`](https://index.ros.org/r/examples/github-ros2-examples) and [`example_interfaces`](https://index.ros.org/p/example_interfaces). 
+
 ### Invoking an action synchronously
 
 You can use actionables as you would use any other callable:
