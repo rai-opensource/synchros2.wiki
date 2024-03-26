@@ -53,6 +53,65 @@ class MyNode(Node):
     pass
 ```
 
+#### Do not block during `bdai_ros2_wrappers.node.Node` subclass initialization
+
+##### Rationale
+
+Neither `bdai_ros2_wrappers.node.Node` nor `rclpy.node.Node` can prevent blocking calls during initialization from running into deadlocks (as these may not be served until the node is added to an executor, _after_ initialization). If at all possible, structure your code such that blocking calls are not required during `bdai_ros2_wrappers.node.Node.__init__` invocation.
+
+##### Application
+
+```diff
+from typing import Any
+
+from bdai_ros2_wrappers.node import Node
+-from bdai_ros2_wrappers.subscription import wait_for_message
++from bdai_ros2_wrappers.subscription import wait_for_message_async
+
+from std_msgs.msg import String
+
+class ComplexInitNode(Node):
+    def __init__(self, **kwargs: Any) -> None
+        super().__init__("complex_init_node", **kwargs)
+-       message = wait_for_message(String, "foo")
+-       # do setup with message
++       future = wait_for_message_async(String, "foo")
++       future.add_done_callback(lambda future: self.setup(future.result()))
++
++   def setup(self, message: String) -> None:
++       # do setup with message
+```
+
+#### If necessary, block from the `bdai_ros2_wrappers.node.Node.__post_init__` method
+
+##### Rationale
+
+Unfortunately, sometimes blocking during `bdai_ros2_wrappers.node.Node` subclass initialization will be near unavoidable (e.g. third-party code may force it on us). When and if node lifetime is fully managed by process-wide APIs, blocking calls may be relocated to a `__post_init__` method. If defined, this method will be invoked right after the `__init__` method, once the node has been added to an executor. Note that for this not to hang too, the executor must be spinning in a background thread.
+
+##### Application
+
+```diff
+from typing import Any
+
+from bdai_ros2_wrappers.node import Node
+from bdai_ros2_wrappers.subscription import wait_for_message
+
+from std_msgs.msg import String
+
+class PostInitNode(Node):
+    def __init__(self, **kwargs: Any) -> None
+        super().__init__("post_init_node", **kwargs)
++
++   def __post_init__(self) -> None:
+        message = wait_for_message(String, "foo")
+        # do setup with message
+
++@ros_process.main(prebaked=False, autospin=True)
++def main() -> None:
++    with main.managed(PostInitNode) as main.node:
++        main.wait_for_shutdown()
+```
+
 #### Use `logging` module to log unless within a node subclass 
 
 ##### Rationale
