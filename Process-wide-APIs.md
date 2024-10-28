@@ -1,6 +1,6 @@
 These APIs wrap [`rclpy`](https://github.com/ros2/rclpy) APIs to provide a simpler UX in common use cases.
 
-These APIs are built around the notion of a ROS 2 aware _scope_. ROS 2 aware scopes manage the lifetime of a
+Process-wide APIs are built around the notion of a ROS 2 aware _scope_. ROS 2 aware scopes manage the lifetime of a
 thread local graph of ROS 2 nodes, along with an executor that dispatches work for them. ROS 2 nodes may be
 loaded and unloaded (i.e. instantiated and put to spin, and explicitly destroyed, respectively) or have their
 entire lifecycle be managed (i.e. bound to a context manager). A ROS 2 aware scope may also define a main
