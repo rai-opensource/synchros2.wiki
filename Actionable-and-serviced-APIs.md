@@ -40,7 +40,7 @@ def main(args: argparse.Namespace) -> None:
     except ServiceTimeout:
         print("Computation timed out")
     except ServiceError as e:
-        print("Computation failed: {e}")
+        print(f"Computation failed: {e}")
 
 if __name__ == "__main__":
     main()
