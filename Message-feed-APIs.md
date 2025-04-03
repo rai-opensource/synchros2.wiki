@@ -8,11 +8,11 @@ Message feeds are the stateful generalization of standard ROS 2 message filters.
 - message stream iteration as they arrive, one-by-one or in batches
 - incoming message waits -- any message or those matching a predicate
 
-Like message filters, most message feeds can be chained. This is true for all but those that externally source messages, ROS 2 topic subscriptions being the prime example of this. Other message feeds built into `bdai_ros2_wrappers` offer a vehicle for generic map-filter-reduce patterns, time synchronization across multiple message feeds, and synchronized `tf` lookups.
+Like message filters, most message feeds can be chained. This is true for all but those that externally source messages, ROS 2 topic subscriptions being the prime example of this. Other message feeds built into `synchros2` offer a vehicle for generic map-filter-reduce patterns, time synchronization across multiple message feeds, and synchronized `tf` lookups.
 
 > [!IMPORTANT]
 > While any message filter can become a feed, standard ROS 2 message filters are usually not thread-safe.
-> See [`bdai_ros2_wrappers.filters`](https://github.com/bdaiinstitute/ros_utilities/tree/main/bdai_ros2_wrappers/bdai_ros2_wrappers/filters.py) for thread-safe (re)implementations.
+> See [`synchros2.filters`](https://github.com/bdaiinstitute/ros_utilities/tree/main/synchros2/synchros2/filters.py) for thread-safe (re)implementations.
 
 ## Common use cases
 
@@ -26,8 +26,8 @@ Like message filters, most message feeds can be chained. This is true for all bu
 from contextlib import closing
 from std_msgs.msg import String
 
-from bdai_ros2_wrappers.subscription import Subscription
-import bdai_ros2_wrappers.process as ros_process
+from synchros2.subscription import Subscription
+import synchros2.process as ros_process
 
 @ros_process.main()
 def main() -> None:
@@ -47,9 +47,9 @@ Note that the topic message stream is managed and closed explicitly by the [`con
 ```python
 from std_msgs.msg import String
 
-from bdai_ros2_wrappers.subscription import Subscription
-from bdai_ros2_wrappers.futures import unwrap_future
-import bdai_ros2_wrappers.process as ros_process
+from synchros2.subscription import Subscription
+from synchros2.futures import unwrap_future
+import synchros2.process as ros_process
 
 @ros_process.main()
 def main() -> None:
@@ -70,9 +70,9 @@ Note that the future update is _unwrapped_ rather than waited on. If the future 
 from std_msgs.msg import Int32
 from std_msgs.msg import String
 
-from bdai_ros2_wrappers.subscription import Subscription
-from bdai_ros2_wrappers.futures import unwrap_future
-import bdai_ros2_wrappers.process as ros_process
+from synchros2.subscription import Subscription
+from synchros2.futures import unwrap_future
+import synchros2.process as ros_process
 
 def to_int32(message: String) -> Int32:
     return Int32(data=int(message.data.rpartition(" ")[-1]))
@@ -95,8 +95,8 @@ if __name__ == "__main__":
 ```python
 from std_msgs.msg import String
 
-from bdai_ros2_wrappers.subscription import Subscription
-import bdai_ros2_wrappers.process as ros_process
+from synchros2.subscription import Subscription
+import synchros2.process as ros_process
 
 @ros_process.main()
 def main() -> None:
@@ -114,10 +114,10 @@ if __name__ == "__main__":
 from contextlib import closing
 from std_msgs.msg import String
 
-from bdai_ros2_wrappers.feeds import SynchronizedMessageFeed
-from bdai_ros2_wrappers.futures import unwrap_future
-from bdai_ros2_wrappers.subscription import Subscription
-import bdai_ros2_wrappers.process as ros_process
+from synchros2.feeds import SynchronizedMessageFeed
+from synchros2.futures import unwrap_future
+from synchros2.subscription import Subscription
+import synchros2.process as ros_process
 
 @ros_process.main()
 def main() -> None:
@@ -142,9 +142,9 @@ from typing import Optional
 from std_msgs.msg import String
 from std_msgs.msg import Int32
 
-from bdai_ros2_wrappers.feeds import AdaptedMessageFeed
-from bdai_ros2_wrappers.subscription import Subscription
-import bdai_ros2_wrappers.process as ros_process
+from synchros2.feeds import AdaptedMessageFeed
+from synchros2.subscription import Subscription
+import synchros2.process as ros_process
 
 def to_int32(message: String) -> Int32:
     return Int32(data=int(message.data.rpartition(" ")[-1]))
@@ -175,9 +175,9 @@ from contextlib import closing
 
 from std_msgs.msg import String
 
-from bdai_ros2_wrappers.subscription import Subscription
-from bdai_ros2_wrappers.time import Duration
-import bdai_ros2_wrappers.process as ros_process
+from synchros2.subscription import Subscription
+from synchros2.time import Duration
+import synchros2.process as ros_process
 
 @ros_process.main()
 def main() -> None:
@@ -194,4 +194,4 @@ if __name__ == "__main__":
 
 ## Reference
 
-Read up `bdai_ros2_wrappers` API documentation for further reference on all the features that message feed APIs offer.
+Read up `synchros2` API documentation for further reference on all the features that message feed APIs offer.
