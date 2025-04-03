@@ -5,13 +5,13 @@ thread local graph of ROS 2 nodes, along with an executor that dispatches work f
 loaded and unloaded (i.e. instantiated and put to spin, and explicitly destroyed, respectively) or have their
 entire lifecycle be managed (i.e. bound to a context manager). A ROS 2 aware scope may also define a main
 ROS 2 node (for ease of use, for log forwarding, etc.). ROS 2 aware scopes may be nested, enforcing locality
-of ROS 2 usage in a codebase, though the innermost scope is always accessible through `bdai_ros2_wrappers.scope`
+of ROS 2 usage in a codebase, though the innermost scope is always accessible through `synchros2.scope`
 module-level APIs.
 
 A ROS 2 aware scope may also be process local (i.e. global within a process), which allows for the notion
 of a ROS 2 aware _process_. Only one ROS 2 aware process may be active at any point in time as a top-level
 scope i.e. a ROS 2 aware process may not start within an existing ROS 2 aware scope. The current ROS 2 aware
-process and associated scope are always accessible process-wide through `bdai_ros2_wrappers.process`
+process and associated scope are always accessible process-wide through `synchros2.process`
 module-level APIs.
 
 These notions afford process-wide (and thread-wide) access to locally managed ROS 2 entities and thus ownership
@@ -25,13 +25,13 @@ These APIs are also quite handy to reconcile past [`rospy`](http://wiki.ros.org/
 ### Setting up single node processes
 
 To make use of ROS 2 without getting into the details, just decorate your executable entrypoint (or `main` function)
-with `bdai_ros2_wrappers.process.main`:
+with `synchros2.process.main`:
 
 ```python
 import logging
 import time
 
-import bdai_ros2_wrappers.process as ros_process
+import synchros2.process as ros_process
 
 import std_msgs.msg
 
@@ -65,7 +65,7 @@ if __name__ == "__main__":
     entrypoint()
 ```
 
-Note a ROS 2 node and an executor are accessible process-wide through `bdai_ros2_wrappers.process` module APIs.
+Note a ROS 2 node and an executor are accessible process-wide through `synchros2.process` module APIs.
 This is ideal for quick prototyping and simple scripts, as the UX is largely intuitive e.g. you can make blocking
 calls from virtually anywhere.
 
@@ -80,8 +80,8 @@ import time
 
 from typing import Any, List
 
-import bdai_ros2_wrappers.process as ros_process
-from bdai_ros2_wrappers.node import Node
+import synchros2.process as ros_process
+from synchros2.node import Node
 
 def graph(**kwargs: Any) -> List[Node]:
     # make sure to forward all keyword arguments for proper loading!
@@ -109,9 +109,9 @@ import time
 
 from typing import Any, List
 
-from bdai_ros2_wrappers.futures import wait_for_future
-from bdai_ros2_wrappers.node import Node
-import bdai_ros2_wrappers.process as ros_process
+from synchros2.futures import wait_for_future
+from synchros2.node import Node
+import synchros2.process as ros_process
 
 def graph(**kwargs: Any) -> List[Node]:
     # make sure to forward all keyword arguments for proper loading!
@@ -149,8 +149,8 @@ Command-line arguments may affect ROS 2 configuration if need be:
 import argparse
 import logging
 
-import bdai_ros2_wrappers.process as ros_process
-import bdai_ros2_wrappers.scope as ros_scope
+import synchros2.process as ros_process
+import synchros2.scope as ros_scope
 
 class Application:
 
@@ -190,9 +190,9 @@ You can use process-wide APIs to fetch ROS 2 defaults deep down call hierarchies
 ```python
 import time
 
-import bdai_ros2_wrappers.process as ros_process
-import bdai_ros2_wrappers.scope as ros_scope
-from bdai_ros2_wrappers.node import Node
+import synchros2.process as ros_process
+import synchros2.scope as ros_scope
+from synchros2.node import Node
 
 class SomeFeature:
 
@@ -215,7 +215,7 @@ if __name__ == "__main__":
 ```
 
 Note the use of `ros_scope` instead of `ros_process`. Both offer roughly the same APIs, but the former reaches out to the innermost scope,
-whereas the latter presumes a process is active. Therefore, and as a rule of thumb, libraries should always use `bdai_ros2_wrappers.scope` APIs.
+whereas the latter presumes a process is active. Therefore, and as a rule of thumb, libraries should always use `synchros2.scope` APIs.
 This will allow such libraries to work in more complex, multi-threaded, multi-scope applications, and simplify testing.
 
 ### Writing ROS 2 aware tests
@@ -227,8 +227,8 @@ Using [`pytest`](https://docs.pytest.org/en/6.2.x/contents.html) (recommended):
 ```python
 from typing import Iterator
 
-import bdai_ros2_wrappers.scope as ros_scope
-from bdai_ros2_wrappers.scope import ROSAwareScope
+import synchros2.scope as ros_scope
+from synchros2.scope import ROSAwareScope
 
 import pytest
 
@@ -252,7 +252,7 @@ Using [`unittest`](https://docs.python.org/3/library/unittest.html):
 ```python
 import unittest
 
-import bdai_ros2_wrappers.scope as ros_scope
+import synchros2.scope as ros_scope
 
 class TestCase(unittest.TestCase):
 
@@ -264,4 +264,4 @@ class TestCase(unittest.TestCase):
 
 ## Reference
 
-See [examples](https://github.com/bdaiinstitute/ros_utilities/tree/main/bdai_ros2_wrappers/examples) available or read up `bdai_ros2_wrappers` API documentation.
+See [examples](https://github.com/bdaiinstitute/ros_utilities/tree/main/synchros2/examples) available or read up `synchros2` API documentation.
