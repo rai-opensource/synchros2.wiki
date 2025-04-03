@@ -7,5 +7,4 @@ Welcome to the `ros_utilities` wiki! Here you will find documentation, examples,
 - A primer on [process-wide ROS 2 APIs](Process-wide-APIs) (and how not to run into deadlocks)
 - A word on [actionable and serviced APIs](Actionable-and-serviced-APIs) (and how to escape callback hell)
 - A word on [message feed APIs](Message-feed-APIs) (or how you should be subscribing to topics)
-- [Protobuf - ROS 2 interoperability](Protobuf--‐--ROS-2-interoperability) support documentation (on how to leverage `proto2ros`)
 - ROS 2 [logging interoperability notes](Logging-interoperability) (on how to mix and match loggers)
