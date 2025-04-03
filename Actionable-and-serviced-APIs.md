@@ -18,8 +18,8 @@ import argparse
 
 from example_interfaces.srv import AddTwoInts
 
-from bdai_ros2_wrappers.service import Serviced, ServiceTimeout, ServiceError
-import bdai_ros2_wrappers.process as ros_process
+from synchros2.service import Serviced, ServiceTimeout, ServiceError
+import synchros2.process as ros_process
 
 def cli() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser()
@@ -61,9 +61,9 @@ import argparse
 
 from example_interfaces.srv import AddTwoInts
 
-from bdai_ros2_wrappers.service import Serviced
-from bdai_ros2_wrappers.futures import wait_for_future
-import bdai_ros2_wrappers.process as ros_process
+from synchros2.service import Serviced
+from synchros2.futures import wait_for_future
+import synchros2.process as ros_process
 
 def cli() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser()
@@ -105,11 +105,11 @@ import argparse
 
 from example_interfaces.action import Fibonacci
 
-from bdai_ros2_wrappers.action import Actionable
-from bdai_ros2_wrappers.action import (
+from synchros2.action import Actionable
+from synchros2.action import (
     ActionTimeout, ActionRejected, ActionCancelled, ActionAborted
 )
-import bdai_ros2_wrappers.process as ros_process
+import synchros2.process as ros_process
 
 def cli() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser()
@@ -155,9 +155,9 @@ import argparse
 
 from example_interfaces.action import Fibonacci
 
-from bdai_ros2_wrappers.action import Actionable
-from bdai_ros2_wrappers.futures import wait_for_future
-import bdai_ros2_wrappers.process as ros_process
+from synchros2.action import Actionable
+from synchros2.futures import wait_for_future
+import synchros2.process as ros_process
 
 def cli() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser()
@@ -205,4 +205,4 @@ Action acknowledgement and finalization futures can help synchronization. Action
 
 ## Reference
 
-Read up `bdai_ros2_wrappers` API documentation for further reference on all the features that actionable and serviced APIs offer.
+Read up `synchros2` API documentation for further reference on all the features that actionable and serviced APIs offer.
