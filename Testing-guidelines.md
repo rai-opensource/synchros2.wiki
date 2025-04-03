@@ -2,12 +2,12 @@ Unit testing ROS 2 code is no different from unit testing any other software, bu
 
 ### Considerations for unit testing
 
-* Data transport in ROS 2 is non-deterministic. So is callback execution when multi-threaded executors are in place. This is true for ROS 2 code in general, and for [process-wide APIs](Process-wide-APIs) in particular, for which non-determinism is the price to pay for a synchronous programming model. As such, time sensitive and execution order dependent tests are bound to fail, even if only sporadically. Synchronization is necessary to avoid these issues, and fortunately the very same process-wide APIs enable safe use of synchronization primitives (e.g. via a multi-threaded executor spinning in a background thread, as provided by [`bdai_ros_wrappers.scope`](https://github.com/bdaiinstitute/ros_utilities/blob/main/bdai_ros2_wrappers/bdai_ros2_wrappers/scope.py) functionality).
+* Data transport in ROS 2 is non-deterministic. So is callback execution when multi-threaded executors are in place. This is true for ROS 2 code in general, and for [process-wide APIs](Process-wide-APIs) in particular, for which non-determinism is the price to pay for a synchronous programming model. As such, time sensitive and execution order dependent tests are bound to fail, even if only sporadically. Synchronization is necessary to avoid these issues, and fortunately the very same process-wide APIs enable safe use of synchronization primitives (e.g. via a multi-threaded executor spinning in a background thread, as provided by [`bdai_ros_wrappers.scope`](https://github.com/bdaiinstitute/ros_utilities/blob/main/synchros2/synchros2/scope.py) functionality).
 * ROS 2 middlewares perform peer discovery by default. This allows distributed architectures in production but leads to cross-talk during parallelized testing. [`domain_coordinator`](https://github.com/ros2/ament_cmake_ros/tree/rolling/domain_coordinator) functionality simplifies [ROS domain ID](https://docs.ros.org/en/rolling/Concepts/Intermediate/About-Domain-ID.html) assignment enforcing host-wide uniqueness and with it, middleware isolation.
 
 Therefore, as rules of thumb consider:
 
-1. Using `bdai_ros2_wrappers.scope.top` to setup ROS 2 in your test fixtures.
+1. Using `synchros2.scope.top` to setup ROS 2 in your test fixtures.
    * Isolate it by passing a unique domain ID, as provided by `domain_coordinator.domain_id`.
 1. Using synchronization primitives to wait with timeouts.
    * Note timeouts make the test time sensitive. Pick timeouts an order of magnitude above the expected test timing.
@@ -22,12 +22,12 @@ import pytest
 
 from typing import Iterator
 
-import bdai_ros2_wrappers.scope as ros_scope
-from bdai_ros2_wrappers.action_client import ActionClientWrapper
-from bdai_ros2_wrappers.futures import wait_for_future
-from bdai_ros2_wrappers.scope import ROSAwareScope
-from bdai_ros2_wrappers.single_goal_action_server import SingleGoalActionServer
-from bdai_ros2_wrappers.subscription import wait_for_message
+import synchros2.scope as ros_scope
+from synchros2.action_client import ActionClientWrapper
+from synchros2.futures import wait_for_future
+from synchros2.scope import ROSAwareScope
+from synchros2.single_goal_action_server import SingleGoalActionServer
+from synchros2.subscription import wait_for_message
 
 from std_msgs.msg import String
 from std_srvs.srv import Trigger
@@ -98,12 +98,12 @@ import contextlib
 import domain_coordinator
 import unittest
 
-import bdai_ros2_wrappers.scope as ros_scope
-from bdai_ros2_wrappers.action_client import ActionClientWrapper
-from bdai_ros2_wrappers.futures import wait_for_future
-from bdai_ros2_wrappers.scope import ROSAwareScope
-from bdai_ros2_wrappers.single_goal_action_server import SingleGoalActionServer
-from bdai_ros2_wrappers.subscription import wait_for_message
+import synchros2.scope as ros_scope
+from synchros2.action_client import ActionClientWrapper
+from synchros2.futures import wait_for_future
+from synchros2.scope import ROSAwareScope
+from synchros2.single_goal_action_server import SingleGoalActionServer
+from synchros2.subscription import wait_for_message
 
 from std_msgs.msg import String
 from std_srvs.srv import Trigger
