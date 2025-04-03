@@ -1,4 +1,4 @@
-To facilitate logging, `bdai_ros2_wrappers` include functionality to bridge code using Python standard [`logging`](https://docs.python.org/3/library/logging.html) with the ROS 2 logging system.
+To facilitate logging, `synchros2` include functionality to bridge code using Python standard [`logging`](https://docs.python.org/3/library/logging.html) with the ROS 2 logging system.
 
 ## API review
 
@@ -43,13 +43,13 @@ These logs will be ultimately handled by `rcutils` logging system too, but will 
 
 ## Log bridging
 
-Managing multiple, independent logging systems is impractical. So is reworking a codebase to accommodate either. To avoid both scenarios, use `bdai_ros2_wrappers.logging.logs_to_ros` explicitly:
+Managing multiple, independent logging systems is impractical. So is reworking a codebase to accommodate either. To avoid both scenarios, use `synchros2.logging.logs_to_ros` explicitly:
 
 ```python
 import logging
 import rclpy
 
-from bdai_ros2_wrappers.logging import logs_to_ros
+from synchros2.logging import logs_to_ros
 
 node = rclpy.create_node("my_node")
 with logs_to_ros(node):
@@ -63,7 +63,7 @@ or implicitly through [process-wide APIs](https://github.com/bdaiinstitute/ros_u
 ```bash
 import logging
 
-from bdai_ros2_wrappers.process as ros_process
+from synchros2.process as ros_process
 
 @ros_process.main()
 def main():
