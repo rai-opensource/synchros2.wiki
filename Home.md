@@ -8,4 +8,5 @@ Welcome to the `ros_utilities` wiki! Here you will find documentation, examples,
 - A word on [actionable and serviced APIs](Actionable-and-serviced-APIs) (and how to escape callback hell)
 - A word on [message feed APIs](Message-feed-APIs) (or how you should be subscribing to topics)
 - [Execution and callback group](Execution-and-callback-groups) reference (on what is available for dispatch)
+- ROS 2 and [PyTorch interoperability notes](PyTorch-interoperability) (on how to run inference effectively)
 - ROS 2 [logging interoperability notes](Logging-interoperability) (on how to mix and match loggers)
